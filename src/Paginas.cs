@@ -14,14 +14,8 @@ namespace OmniTune
         {
             return new List<Area>
             {
-                new Area("inicio", "Início", "\uE80F", "#8B7CFF", "Resumo do PC e atalhos do dia a dia", a => EmBreve(a, 1,
-                    "Resumo do PC: Windows, processador, memória, placa de vídeo e discos",
-                    "Uso de processador e memória ao vivo",
-                    "Nota de saúde e atalhos: Limpeza rápida, Liberar RAM e Modo jogo")),
-                new Area("limpeza", "Limpeza", "\uEA99", "#2DB5A0", "Libere espaço apagando só o que o Windows e os programas recriam", a => EmBreve(a, 1,
-                    "Três passos: analisar, revisar item por item e só então limpar",
-                    "Temporários, cache dos navegadores, cache de shader da GPU e do Windows Update",
-                    "Senhas, histórico, cookies e favoritos nunca são tocados")),
+                new Area("inicio", "Início", "\uE80F", "#8B7CFF", "Resumo do PC e atalhos do dia a dia", a => new PaginaInicio(a).Raiz),
+                new Area("limpeza", "Limpeza", "\uEA99", "#2DB5A0", "Libere espaço apagando só o que o Windows e os programas recriam", a => new PaginaLimpeza(a).Raiz),
                 new Area("desempenho", "Desempenho", "\uEC4A", "#F08A3C", "Ajustes do Windows com explicação e botão de desfazer", a => EmBreve(a, 2,
                     "Plano de energia, efeitos visuais, apps em segundo plano e serviços",
                     "Cada ajuste mostra o que faz, o ganho esperado e o risco",
@@ -32,7 +26,7 @@ namespace OmniTune
                 new Area("jogos", "Jogos", "\uE7FC", "#E0558F", "Deixe o PC livre para o jogo e volte tudo ao normal depois", a => EmBreve(a, 2,
                     "Modo jogo em um clique: plano de energia, memória e programas que você escolher",
                     "Ao desativar, tudo volta como estava")),
-                new Area("disco", "Disco", "\uEDA2", "#3FA7D6", "Descubra o que está ocupando espaço", a => EmBreve(a, 1,
+                new Area("disco", "Disco", "\uEDA2", "#3FA7D6", "Descubra o que está ocupando espaço", a => EmBreve(a, 0,
                     "Maiores pastas e arquivos, por unidade",
                     "Arquivos grandes e duplicados, sempre mandando para a Lixeira")),
                 new Area("reparos", "Reparos", "\uE90F", "#C7902B", "Conserte problemas comuns do Windows", a => EmBreve(a, 3,
@@ -43,7 +37,7 @@ namespace OmniTune
                     "Painel no navegador, só neste PC, sem enviar nada para a internet",
                     "Discos, erros recentes, drivers, segurança e rede, com o que fazer em cada caso",
                     "Relatório em um arquivo só, para abrir em qualquer lugar")),
-                new Area("historico", "Histórico", "\uE81C", "#7A88A8", "Tudo o que o OmniTune mudou neste PC", Historico),
+                new Area("historico", "Histórico", "\uE81C", "#7A88A8", "Tudo o que o OmniTune fez neste PC", Historico.Pagina),
                 new Area("ajustes", "Ajustes", "\uE713", "#6E7BF2", "Aparência e preferências do OmniTune", a => new PaginaAjustes(a).Raiz)
             };
         }
@@ -53,7 +47,7 @@ namespace OmniTune
             StackPanel corpo;
             var sv = Kit.Rolagem(out corpo);
             corpo.Children.Add(Kit.Cabecalho(a.Nome, a.Sub, a.Glifo, a.Cor));
-            var c = Kit.Cartao(corpo, "Em breve", "Esta área chega na fase " + fase + " do OmniTune. O que ela vai ter:");
+            var c = Kit.Cartao(corpo, "Em breve", (fase == 0 ? "Esta área chega em uma das próximas versões." : "Esta área chega na fase " + fase + " do OmniTune.") + " O que ela vai ter:");
             foreach (var i in itens)
             {
                 var g = new Grid { Margin = new Thickness(2, 5, 0, 5) };
@@ -71,18 +65,6 @@ namespace OmniTune
             return sv;
         }
 
-        static FrameworkElement Historico(Area a)
-        {
-            StackPanel corpo;
-            var sv = Kit.Rolagem(out corpo);
-            corpo.Children.Add(Kit.Cabecalho(a.Nome, a.Sub, a.Glifo, a.Cor));
-            var c = Kit.Cartao(corpo);
-            c.Children.Add(Kit.Texto("Nenhuma mudança feita até agora", "Texto", 15, true));
-            var d = Kit.Texto("Quando um ajuste for aplicado, ele aparece aqui com a data, o valor anterior e o botão Desfazer.", "TextoSec");
-            d.Margin = new Thickness(0, 4, 0, 0);
-            c.Children.Add(d);
-            return sv;
-        }
     }
 
     // ---------------------------------------------------------------- Ajustes (aparência, preferências e sobre)

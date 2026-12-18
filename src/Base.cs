@@ -33,8 +33,8 @@ namespace OmniTune
     {
         // Cada alteração soma no último número (1.0.1, 1.0.2...); cada release pedida sobe para 1.1, 1.2...
         // O workflow do GitHub lê esta linha para dar nome à release.
-        public const string Versao = "1.0";
-        public const string VersaoNumerica = "1.0.0.0";
+        public const string Versao = "1.0.1";
+        public const string VersaoNumerica = "1.0.1.0";
         public const string Repositorio = "https://github.com/sssandoval/omnitune";
 
         // Modo simulação: analisa e mostra o que faria, sem apagar nem mudar nada no Windows
@@ -271,6 +271,7 @@ namespace OmniTune
     {
         public string UltimaPagina = "inicio";
         public bool AbrirNaUltima = false;
+        public string DiaLimpeza = "Sunday";
     }
 
     public static class Config
@@ -301,12 +302,16 @@ namespace OmniTune
 
         public void Cancelar() { cancelada = true; Texto = "Cancelando..."; AvisarMudanca(); }
 
+        // Para o trabalho agendado, que roda sem janela nenhuma
+        public static Tarefa SemTela() { return new Tarefa(); }
+
         // Chamar de dentro do trabalho, nos pontos em que é seguro parar
         public void Conferir() { if (cancelada) throw new OperationCanceledException(); }
 
         // Pode ser chamado milhares de vezes: a tela só é avisada umas 20 vezes por segundo
         public void Progresso(double porcento, string texto)
         {
+            if (ui == null) return;   // rodando sem janela
             int agora = Environment.TickCount;
             if (unchecked(agora - ultimoAviso) < 50 && porcento < 100) return;
             ultimoAviso = agora;

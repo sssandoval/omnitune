@@ -274,16 +274,51 @@
     </Setter>
   </Style>
 
+  <!-- Linha com caixa de marcar -->
+  <Style x:Key="Marcavel" TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Border x:Name="b" Background="Transparent" CornerRadius="10" Padding="10,9">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Border x:Name="caixa" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource TextoFraco}" VerticalAlignment="Top" Margin="0,1,12,0" Background="Transparent">
+                <TextBlock x:Name="v" Text="&#xE73E;" FontFamily="{StaticResource Icones}" FontSize="11" Foreground="{DynamicResource TextoNoDestaque}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+              </Border>
+              <ContentPresenter Grid.Column="1"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="caixa" Property="Background" Value="{DynamicResource Destaque}"/>
+              <Setter TargetName="caixa" Property="BorderBrush" Value="{DynamicResource Destaque}"/>
+              <Setter TargetName="v" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="caixa" Property="Opacity" Value="0.4"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Barra de progresso -->
   <Style x:Key="Barra" TargetType="ProgressBar">
     <Setter Property="Height" Value="6"/>
     <Setter Property="Maximum" Value="100"/>
+    <Setter Property="Foreground" Value="{DynamicResource Destaque}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ProgressBar">
           <Grid>
             <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource CardSelecionado}"/>
-            <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource Destaque}" HorizontalAlignment="Left"/>
+            <Border x:Name="PART_Indicator" CornerRadius="3" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
           </Grid>
         </ControlTemplate>
       </Setter.Value>
@@ -343,7 +378,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToolTip">
-          <Border Background="{DynamicResource FundoSolido}" BorderBrush="{DynamicResource Borda}" BorderThickness="1" CornerRadius="8" Padding="10,6" MaxWidth="420">
+          <Border Background="{DynamicResource FundoSolido}" BorderBrush="{DynamicResource Borda}" BorderThickness="1" CornerRadius="8" Padding="10,6" MaxWidth="760">
             <ContentPresenter/>
           </Border>
         </ControlTemplate>

@@ -60,7 +60,7 @@ namespace OmniTune
             try
             {
                 if (!Directory.Exists(PastaLogs)) return;
-                foreach (var f in Directory.GetFiles(PastaLogs, "????-??-??.log"))
+                foreach (var f in Directory.GetFiles(PastaLogs, "????-??-??.log").Concat(Directory.GetFiles(PastaLogs, "limpeza-*.txt")))
                     if (File.GetLastWriteTime(f) < DateTime.Now.AddDays(-30)) File.Delete(f);
             }
             catch (Exception ex) { Log("Logs antigos: " + ex.Message); }
@@ -71,6 +71,12 @@ namespace OmniTune
         {
             args = args ?? new string[0];
             Simular = args.Any(a => string.Equals(a, "--simular", StringComparison.OrdinalIgnoreCase));
+
+            if (args.Contains("--agendada"))
+            {
+                try { return Limpeza.Agendada(); }
+                catch (Exception ex) { Log("Limpeza agendada falhou: " + ex); return 1; }
+            }
 
             // Uma instância só: se já estiver aberto, pede para a outra mostrar a janela.
             // A simulação tem nome próprio, para nunca cair na janela que mexe no PC de verdade.
@@ -118,6 +124,7 @@ namespace OmniTune
                 app.MainWindow = principal.Janela;
                 principal.Janela.Show();
                 Tema.IniciarAuto();
+                Agendamento.Conferir();
 
                 var fio = new Thread(() =>
                 {
