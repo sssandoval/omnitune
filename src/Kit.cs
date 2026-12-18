@@ -128,6 +128,17 @@ namespace OmniTune
             return Add(pai, b);
         }
 
+        // Etiqueta pequena ao lado de um nome
+        public static Border Selo(string texto, string cor)
+        {
+            var b = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            b.SetResourceReference(Border.BackgroundProperty, cor + "Suave");
+            b.Child = Texto(texto, cor, 11, true);
+            return b;
+        }
+
+        public static void TextoBotao(Button b, string texto) { ((TextBlock)((StackPanel)b.Content).Children.OfType<TextBlock>().Last()).Text = texto; System.Windows.Automation.AutomationProperties.SetName(b, texto); }
+
         public static WrapPanel Linha(Panel pai, double topo = 10)
         {
             return Add(pai, new WrapPanel { Margin = new Thickness(0, topo, 0, 0) });

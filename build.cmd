@@ -20,7 +20,7 @@ echo.
  /win32icon:"res\omnitune.ico" /win32manifest:"res\app.manifest" ^
  /r:"%WPF%\PresentationFramework.dll" /r:"%WPF%\PresentationCore.dll" /r:"%WPF%\WindowsBase.dll" ^
  /r:"%WPF%\UIAutomationTypes.dll" /r:"%WPF%\UIAutomationProvider.dll" ^
- /r:System.Xaml.dll /r:System.Core.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.ServiceProcess.dll ^
+ /r:System.Xaml.dll /r:System.Core.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.ServiceProcess.dll /r:System.Windows.Forms.dll /r:System.Xml.dll /r:Microsoft.CSharp.dll ^
  /resource:"res\logo256.png",res/logo256.png ^
  /resource:"res\xaml\Estilos.xaml",xaml/Estilos.xaml ^
  /resource:"res\xaml\Principal.xaml",xaml/Principal.xaml ^

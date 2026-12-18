@@ -34,7 +34,7 @@ namespace OmniTune
         readonly ProgressBar barra;
         readonly RotateTransform giro;
         readonly List<Area> areas;
-        bool girando;
+        bool girando, saindo;
 
         public Principal()
         {
@@ -77,6 +77,7 @@ namespace OmniTune
             Tarefa.Mudou += AtualizarBarra;
             Janela.Closing += AoFechar;
             Tema.RegistrarJanela(Janela);
+            ModoJogo.PrepararAtalho(Janela);
         }
 
         void LigarBarraDeTitulo()
@@ -154,7 +155,18 @@ namespace OmniTune
         {
             // Com um diálogo aberto, fechar a janela vale como "não"
             if (Dialogo.Aberto) { e.Cancel = true; Dialogo.Fechar(false); return; }
-            if (Tarefa.Atual == null) return;
+            if (Tarefa.Atual == null)
+            {
+                if (App.Simular || saindo || !ModoJogo.Ativo) return;
+                e.Cancel = true;
+                Janela.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (Dialogo.Mostrar("O Modo jogo está ligado", "Quer voltar tudo ao normal antes de sair? Se deixar ligado, dá para desligar quando abrir o OmniTune de novo.", "aviso", "Voltar ao normal", "Sair assim mesmo")) { ModoJogo.Alternar(); return; }
+                    saindo = true;
+                    Janela.Close();
+                }));
+                return;
+            }
             // A pergunta não pode rodar dentro do próprio evento de fechar
             e.Cancel = true;
             Janela.Dispatcher.BeginInvoke(new Action(() =>
