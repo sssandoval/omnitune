@@ -26,6 +26,7 @@ namespace OmniTune
     // Janela principal: menu lateral, palco das páginas e barra de situação
     public class Principal
     {
+        public static Principal Atual;
         public readonly Window Janela;
         readonly Grid raiz, palco;
         readonly Button btnMax, btnCancelar;
@@ -37,6 +38,7 @@ namespace OmniTune
 
         public Principal()
         {
+            Atual = this;
             Janela = Ui.Carregar<Window>("Principal.xaml");
             Janela.Icon = Ui.Logo;
             raiz = Ui.Achar<Grid>(Janela, "raiz");
@@ -125,6 +127,11 @@ namespace OmniTune
             tela.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
             mov.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = suave });
         }
+
+        public void Ir(string id) { areas.First(x => x.Id == id).Botao.IsChecked = true; }
+
+        // Recado curto na barra de baixo; some quando outra tarefa começa
+        public void Avisar(string texto) { if (Tarefa.Atual == null) lblStatus.Text = texto; }
 
         void AtualizarBarra()
         {
