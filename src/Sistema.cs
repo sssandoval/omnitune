@@ -170,6 +170,67 @@ namespace OmniTune
             finally { CloseHandle(t); }
         }
 
+        // ---- Explorer desta sessão (o de outro usuário conectado não é tocado)
+        static List<Process> Explorers()
+        {
+            int sessao; using (var eu = Process.GetCurrentProcess()) sessao = eu.SessionId;
+            var l = new List<Process>();
+            foreach (var p in Process.GetProcessesByName("explorer")) if (p.SessionId == sessao) l.Add(p); else p.Dispose();
+            return l;
+        }
+        public static void FecharExplorer() { foreach (var p in Explorers()) using (p) try { p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } }
+
+        // O Windows reabre o Explorer sozinho; se não reabrir em alguns segundos, abre daqui
+        public static bool EsperarExplorer()
+        {
+            for (int n = 0; n < 60; n++)
+            {
+                var l = Explorers(); foreach (var p in l) p.Dispose();
+                if (l.Count > 0) return true;
+                if (n == 40) Process.Start(Path.Combine(Locais.Windows, "explorer.exe")).Dispose();
+                System.Threading.Thread.Sleep(200);
+            }
+            return false;
+        }
+
+        // ---- roda um programa mostrando a saída enquanto ela sai. linha(texto, parcial): parcial = progresso que o programa vai reescrever.
+        // Cancelar encerra o programa e lança OperationCanceledException.
+        public static int AoVivo(string exe, string args, Action<string, bool> linha, Func<bool> parar, bool unicode = false)
+        {
+            var psi = new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            // O sfc escreve em UTF-16; os outros, na página de código antiga
+            psi.StandardOutputEncoding = psi.StandardErrorEncoding = unicode ? System.Text.Encoding.Unicode : System.Text.Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+            using (var p = new Process { StartInfo = psi })
+            {
+                p.ErrorDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) linha(e.Data, false); };
+                p.Start();
+                p.BeginErrorReadLine();
+                var leitor = new System.Threading.Thread(() => { try { LerAoVivo(p.StandardOutput, linha); } catch (Exception ex) { App.Log(Path.GetFileName(exe) + ": " + ex.Message); } }) { IsBackground = true };
+                leitor.Start();
+                bool cancelou = false;
+                while (!p.WaitForExit(150))
+                    if (!cancelou && parar != null && parar()) { cancelou = true; try { p.Kill(); } catch { } }
+                leitor.Join(3000);   // um processo filho pode segurar a saída aberta: não espera para sempre
+                if (cancelou) throw new OperationCanceledException();
+                return p.ExitCode;
+            }
+        }
+
+        // \r sozinho = o programa volta ao começo da linha para reescrever o progresso
+        public static void LerAoVivo(TextReader r, Action<string, bool> linha)
+        {
+            var sb = new System.Text.StringBuilder(); bool volta = false; int i;
+            while ((i = r.Read()) >= 0)
+            {
+                char c = (char)i;
+                if (c == '\n') { linha(sb.ToString().TrimEnd(), false); sb.Clear(); volta = false; }
+                else if (c == '\r') { if (sb.Length > 0 && !volta && r.Peek() != '\n') linha(sb.ToString().TrimEnd(), true); volta = true; }
+                else if (c == '\b') { if (sb.Length > 0) sb.Length--; }
+                else if (c != '\0' && c != '\uFEFF') { if (volta) { sb.Clear(); volta = false; } sb.Append(c); if (r.Peek() < 0) linha(sb.ToString().TrimEnd(), true); }   // nada mais por enquanto: mostra o que já veio
+            }
+            if (sb.Length > 0) linha(sb.ToString().TrimEnd(), false);
+        }
+
         // ---- roda um programa sem janela e entrega a saída linha a linha. limiteSeg = 0: espera até acabar.
         public static int Executar(string exe, string args, Action<string> linha, int limiteSeg, bool calado = false)
         {

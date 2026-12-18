@@ -100,6 +100,7 @@ namespace OmniTune
             foreach (var s in new[] { "Temp", @"SoftwareDistribution\Download", "Minidump", @"Logs\CBS", "Panther", "Prefetch" })
                 if (Igual(p, Path.Combine(w, s))) return true;
             if (Igual(p, w)) return !a.Subpastas && a.Final == "MEMORY.DMP";
+            if (Igual(p, Path.Combine(w, @"System32\spool\PRINTERS"))) return !a.Subpastas && (a.Final == ".spl" || a.Final == ".shd");
             string wer = Path.Combine(Locais.ProgramData, @"Microsoft\Windows\WER");
             if (Igual(p, Path.Combine(wer, "ReportArchive")) || Igual(p, Path.Combine(wer, "ReportQueue"))) return true;
             // Nos perfis: só dentro de AppData, e só pastas cujo nome é de cache, temporário ou relatório de erro
