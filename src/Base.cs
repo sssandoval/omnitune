@@ -33,8 +33,8 @@ namespace OmniTune
     {
         // Cada alteração soma no último número (1.0.1, 1.0.2...); cada release pedida sobe para 1.1, 1.2...
         // O workflow do GitHub lê esta linha para dar nome à release.
-        public const string Versao = "1.0.1";
-        public const string VersaoNumerica = "1.0.1.0";
+        public const string Versao = "1.0.2";
+        public const string VersaoNumerica = "1.0.2.0";
         public const string Repositorio = "https://github.com/sssandoval/omnitune";
 
         // Modo simulação: analisa e mostra o que faria, sem apagar nem mudar nada no Windows
@@ -272,6 +272,8 @@ namespace OmniTune
         public string UltimaPagina = "inicio";
         public bool AbrirNaUltima = false;
         public string DiaLimpeza = "Sunday";
+        public List<ProgramaJogo> JogoProgramas = new List<ProgramaJogo>();
+        public bool JogoReabrir = true, JogoPausarIndexacao = false, JogoAtalho = true;
     }
 
     public static class Config

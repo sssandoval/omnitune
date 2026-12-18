@@ -41,8 +41,10 @@ namespace OmniTune
             var l = Kit.Linha(saude, 14);
             l.Margin = new Thickness(0, 14, 0, -8);
             Kit.Botao(l, "Limpeza rápida", "\uEA99", LimpezaRapida, "BtnDestaque");
-            Kit.Botao(l, "Liberar RAM", "\uE950", LiberarRam);
-            Kit.Botao(l, "Modo jogo", "\uE7FC", () => Principal.Atual.Ir("jogos")).ToolTip = "Chega na fase 2";
+            Kit.Botao(l, "Liberar RAM", "\uE950", Memoria.Liberar);
+            var jogo = Kit.Botao(l, "Modo jogo", "\uE7FC", () => ModoJogo.Alternar());
+            Action rotulo = () => Kit.TextoBotao(jogo, ModoJogo.Ativo ? "Desligar Modo jogo" : "Modo jogo");
+            ModoJogo.Mudou += rotulo; rotulo();
 
             // Uso ao vivo
             var dois = Colunas(corpo);
@@ -158,18 +160,6 @@ namespace OmniTune
         {
             Principal.Atual.Ir("limpeza");
             PaginaLimpeza.Atual.Analisar();
-        }
-
-        void LiberarRam()
-        {
-            Tarefa.Rodar<long>("Liberando memória", t => Sistema.LiberarRam(), b =>
-            {
-                AoVivo();
-                if (App.Simular) { Principal.Atual.Avisar("Simulação: a memória não foi mexida"); return; }
-                var txt = b > 0 ? Ui.Tamanho(b) + " de memória liberados" : "A memória já estava enxuta";
-                Principal.Atual.Avisar(txt);
-                Historico.Registrar("ram", "Liberar RAM", txt + ". Nenhum programa foi fechado.");
-            });
         }
     }
 }
