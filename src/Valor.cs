@@ -14,7 +14,7 @@ namespace OmniTune
     // Campos públicos porque vão para o historico.json.
     public class Valor
     {
-        public string Tipo = "";      // reg | servico | energia | hibernacao | efeito | tarefa
+        public string Tipo = "";      // reg | servico | energia | hibernacao | efeito | tarefa | autochk
         public string Alvo = "";      // chave do registro, nome do serviço, da tarefa ou do efeito
         public string Nome = "";      // nome do valor no registro
         public string Dado = "";
@@ -45,6 +45,7 @@ namespace OmniTune
             {
                 case "energia": return Dado == Maximo ? "Desempenho Máximo" : Energia.Nome(Dado);
                 case "servico": return Dado == "auto" ? "automático" : Dado == "delayed-auto" ? "automático (atrasado)" : Dado == "demand" ? "manual" : "desativado";
+                case "autochk": return Dado == "1" ? "agendada" : "não agendada";
                 case "hibernacao": case "efeito": case "tarefa": return Dado == "1" ? "ligado" : "desligado";
             }
             return Especie == "Binary" ? "(dados)" : Dado;
@@ -107,6 +108,7 @@ namespace OmniTune
                     v.Dado = LerInt(p, "HibernateEnabled", LerInt(p, "HibernateEnabledDefault", 1)) == 0 ? "0" : "1";
                     return v;
                 case "efeito": v.Dado = Efeitos.Ler(Alvo) ? "1" : "0"; return v;
+                case "autochk": v.Dado = LinhasAutochk().Any(DesteDisco) ? "1" : "0"; return v;
                 case "tarefa": v.Dado = Agendador.Ligada(Alvo) ? "1" : "0"; return v;
             }
             throw new ArgumentException("Tipo desconhecido: " + Tipo);
@@ -124,6 +126,7 @@ namespace OmniTune
                 case "energia": Energia.Ativar(Dado); break;
                 case "hibernacao": Rodar("powercfg.exe", "/hibernate " + (Dado == "1" ? "on" : "off")); break;
                 case "efeito": Efeitos.Gravar(Alvo, Dado == "1"); break;
+                case "autochk": GravarAutochk(); break;
                 case "tarefa": Agendador.Definir(Alvo, Dado == "1"); break;
                 default: throw new ArgumentException("Tipo desconhecido: " + Tipo);
             }
@@ -147,6 +150,32 @@ namespace OmniTune
                 else if (tipo == RegistryValueKind.Binary) o = Convert.FromBase64String(Dado);
                 using (var k = b.CreateSubKey(r)) k.SetValue(Nome, o, tipo);
             }
+        }
+
+        // ---------------------------------------------------------------- verificação de disco ao ligar o PC
+        public static string Sessao = @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager";   // os testes apontam para uma chave falsa
+        static string[] LinhasAutochk() { return LerReg(Sessao, "BootExecute") as string[] ?? new string[0]; }
+        bool DesteDisco(string linha)
+        {
+            return linha.IndexOf("autochk", StringComparison.OrdinalIgnoreCase) >= 0 && linha.TrimEnd().EndsWith(@"\??\" + Alvo + ":", StringComparison.OrdinalIgnoreCase);
+        }
+        public const string Respostas = "(echo S&echo Y&echo S&echo Y)";
+        void GravarAutochk()
+        {
+            if (Dado == "1")
+            {
+                // Quem agenda é o próprio chkdsk. Ele pergunta no idioma do Windows: S em português, Y em inglês (a letra errada é só perguntada de novo).
+                // As respostas vão pelo cmd: pela entrada do .NET, uma marca invisível do UTF-8 pode chegar antes do S.
+                string saida = "";
+                Sistema.AoVivo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /c \"" + Respostas + "|\"" + Path.Combine(Environment.SystemDirectory, "chkdsk.exe") + "\" " + Alvo + ": /f\"", (x, p) => { if (x.Trim() != "") saida = x.Trim(); }, null);
+                if (!LinhasAutochk().Any(DesteDisco)) throw new Exception("O Windows não agendou a verificação. " + saida);
+                return;
+            }
+            // Tira só a linha deste disco; as outras são do Windows ou de outros programas
+            var l = LinhasAutochk(); var ficam = l.Where(x => !DesteDisco(x)).ToArray();
+            if (ficam.Length == l.Length) return;
+            string r;
+            using (var b = Raiz(Sessao, out r)) using (var k = b.OpenSubKey(r, true)) k.SetValue("BootExecute", ficam, RegistryValueKind.MultiString);
         }
 
         static void Rodar(string exe, string args)

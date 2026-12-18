@@ -130,7 +130,7 @@ namespace OmniTune
 
         static string Glifo(string tipo)
         {
-            switch (tipo) { case "ram": return "\uE950"; case "ajuste": return "\uEC4A"; case "inicio": return "\uE7E8"; case "jogo": return "\uE7FC"; case "agenda": return "\uE787"; }
+            switch (tipo) { case "ram": return "\uE950"; case "ajuste": return "\uEC4A"; case "inicio": return "\uE7E8"; case "jogo": return "\uE7FC"; case "agenda": return "\uE787"; case "reparo": return "\uE90F"; }
             return "\uEA99";
         }
 

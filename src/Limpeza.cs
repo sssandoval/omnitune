@@ -177,7 +177,7 @@ namespace OmniTune
         public long Liberado { get { return Itens.Where(i => i.Feito != null).Sum(i => i.Feito.Bytes); } }
 
         // Cancelar no meio para com segurança: o que já foi apagado fica contado
-        public void Limpar(List<ItemLimpeza> escolhidos)
+        public void Limpar(List<ItemLimpeza> escolhidos, bool anotar = true)
         {
             total = Math.Max(1, escolhidos.Sum(i => i.Analise.Bytes)); andado = 0; indice = 0; quantos = escolhidos.Count;
             foreach (var i in Itens) { i.Feito = null; i.Falhou = false; }
@@ -203,7 +203,7 @@ namespace OmniTune
                 }
             }
             var feitos = escolhidos.Where(i => i.Feito != null && !i.Falhou && (i.Feito.Arquivos > 0 || i.SemTamanho)).ToList();
-            if (!App.Simular && feitos.Count > 0)
+            if (anotar && !App.Simular && feitos.Count > 0)
                 Historico.Registrar("limpeza", "Limpeza: " + Ui.Tamanho(Liberado) + " liberados", string.Join(", ", feitos.Select(i => i.Nome)));
         }
 
@@ -287,9 +287,7 @@ namespace OmniTune
         static void LimparMiniaturas(ItemLimpeza i, Limpeza l)
         {
             if (App.Simular) { l.LimparAlvos(i); return; }
-            int sessao = Process.GetCurrentProcess().SessionId;
-            foreach (var p in Process.GetProcessesByName("explorer"))
-                using (p) if (p.SessionId == sessao) { p.Kill(); p.WaitForExit(5000); }
+            Sistema.FecharExplorer();
             // O Windows reabre o Explorer sozinho em instantes: tenta várias vezes nesse intervalo
             var soma = new Arquivos.Contagem();
             for (int n = 0; n < 8; n++)
@@ -300,9 +298,7 @@ namespace OmniTune
                 Thread.Sleep(150);
             }
             i.Feito = soma;
-            var fim = DateTime.Now.AddSeconds(8);
-            while (!Aberto("explorer") && DateTime.Now < fim) Thread.Sleep(200);
-            if (!Aberto("explorer")) Process.Start(Path.Combine(Locais.Windows, "explorer.exe"));
+            Sistema.EsperarExplorer();
         }
 
         static long EspacoLivre() { return new DriveInfo(Locais.Disco).AvailableFreeSpace; }
