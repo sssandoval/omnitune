@@ -33,8 +33,8 @@ namespace OmniTune
     {
         // Cada alteração soma no último número (1.0.1, 1.0.2...); cada release pedida sobe para 1.1, 1.2...
         // O workflow do GitHub lê esta linha para dar nome à release.
-        public const string Versao = "1.0.5";
-        public const string VersaoNumerica = "1.0.5.0";
+        public const string Versao = "1.1";
+        public const string VersaoNumerica = "1.1.0.0";
         public const string Repositorio = "https://github.com/sssandoval/omnitune";
 
         // Modo simulação: analisa e mostra o que faria, sem apagar nem mudar nada no Windows

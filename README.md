@@ -11,6 +11,7 @@ Feito em WPF/.NET Framework 4.8 (C# 5), compila com o `csc` que já vem no Windo
 
 ## Como usar
 
+- **Baixar pronto**: pegue o `OmniTune.exe` em [Releases](https://github.com/sssandoval/omnitune/releases/latest). Não precisa instalar.
 - **Compilar**: rode `build.cmd`. Ele cria o `OmniTune.exe` na mesma pasta.
 - **Abrir sem .exe**: rode `Abrir sem exe.cmd` (compila na memória).
 - **Simulação**: `OmniTune.exe --simular` mostra o que seria feito, sem apagar nem mudar nada.

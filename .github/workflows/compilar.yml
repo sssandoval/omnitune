@@ -50,5 +50,5 @@ jobs:
           $v = $m.Matches[0].Groups[1].Value
           git archive --format=zip -o "OmniTune-$v-codigo.zip" HEAD
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          gh release create "v$v" OmniTune.exe "OmniTune-$v-codigo.zip" --target $env:GITHUB_SHA --title "OmniTune $v" --generate-notes
+          gh release create "v$v" OmniTune.exe "OmniTune-$v-codigo.zip" --target $env:GITHUB_SHA --title "OmniTune $v" --notes-file .github/notas.md
           exit $LASTEXITCODE
