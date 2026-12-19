@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nada sai daqui: a página só pode falar com o próprio endereço de onde veio -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Diagnóstico do PC · OmniTune</title>
+<style>
+:root{--fundo:#0E1016;--lado:#12141c;--cartao:#171a23;--linha:#262a37;--trilho:#2a2e3b;--texto:#E8EAF2;--sec:#9097AD;--destaque:#8B7CFF;--no-destaque:#fff;--ok:#3DD6A3;--atencao:#FFB547;--problema:#FF6B7A;color-scheme:dark}
+:root[data-tema=claro]{--fundo:#F3F4F9;--lado:#fff;--cartao:#fff;--linha:#E1E4EE;--trilho:#E4E6F0;--texto:#191C27;--sec:#5A6178;--destaque:#6350E8;--ok:#0B8A5F;--atencao:#9A6200;--problema:#C8283A;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--fundo);color:var(--texto);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+.casca{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.lado{background:var(--lado);border-right:1px solid var(--linha);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.marca{display:flex;gap:12px;align-items:center;padding:0 8px 18px}
+.marca svg{flex:none}
+.marca b{display:block;font-size:16px;line-height:1.2}.marca span{color:var(--sec);font-size:12px}
+nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:9px;color:var(--sec);text-decoration:none}
+nav a:hover,nav a[aria-current]{background:var(--trilho);color:var(--texto)}
+.miolo{padding:28px 32px 60px;max-width:1120px;width:100%}
+.topo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.topo h1{font-size:26px;line-height:1.2}.topo p,.sec{color:var(--sec)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+.bt{background:var(--cartao);border:1px solid var(--linha);border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer}
+.bt:hover{border-color:var(--sec)}.bt:disabled{opacity:.5;cursor:default}
+.bt.forte{background:var(--destaque);border-color:var(--destaque);color:var(--no-destaque)}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:20px 22px;margin-bottom:14px}
+.cartao>h2{font-size:17px;margin-bottom:10px}
+.nota{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px}
+.numero{font-size:60px;font-weight:650;line-height:1}
+.nota h2{font-size:20px}
+.fazer{list-style:none;margin:14px 0 0;padding:0}
+.fazer li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--linha)}
+.fazer b a{color:inherit;text-decoration:none}.fazer b a:hover{text-decoration:underline}
+.ic{width:18px;height:18px;margin-top:2px;flex:none}
+.c-ok{color:var(--ok)}.c-atencao{color:var(--atencao)}.c-problema{color:var(--problema)}.c-info{color:var(--sec)}
+.vivo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.vivo .cartao{margin:0;padding:16px 18px}
+.vivo .valor{font-size:26px;font-weight:650;line-height:1.3}
+.graf{position:relative;margin-top:8px}.graf svg{display:block;width:100%;height:84px;overflow:visible}
+.dica{position:absolute;top:-6px;transform:translateX(-50%);background:var(--fundo);border:1px solid var(--linha);border-radius:7px;padding:2px 8px;font-size:12px;white-space:nowrap;pointer-events:none}
+.item{display:grid;grid-template-columns:22px minmax(130px,230px) minmax(0,1fr);gap:2px 10px;padding:9px 0;border-top:1px solid var(--linha)}
+.item:first-of-type{border-top:0}
+.item .n{font-weight:600}.item .v{overflow-wrap:anywhere}
+.item .f{grid-column:2/-1;color:var(--sec)}
+.barra{height:8px;border-radius:4px;background:var(--trilho);overflow:hidden;min-width:60px}
+.barra i{display:block;height:100%;border-radius:4px;background:var(--destaque)}
+.barra.atencao i{background:var(--atencao)}.barra.problema i{background:var(--problema)}
+.item .barra{margin-top:7px;max-width:460px}
+details{border-top:1px solid var(--linha);margin-top:8px;padding-top:10px}
+summary{cursor:pointer;font-weight:600}
+.rolar{overflow-x:auto;margin-top:8px;max-height:430px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--cartao);text-align:left;color:var(--sec);font-weight:600;font-size:12.5px}
+th,td{padding:7px 14px 7px 0;border-bottom:1px solid var(--linha);vertical-align:top}
+td:first-child{overflow-wrap:anywhere;min-width:120px}td.b{width:22%;vertical-align:middle}
+.busca{width:100%;max-width:300px;margin-top:10px;background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:7px 11px}
+.faixa{border:1px solid var(--atencao);border-radius:11px;padding:10px 16px;margin-bottom:14px}
+.abrir{max-width:620px;margin:12vh auto;padding:0 20px}
+.solte{border:2px dashed var(--linha);border-radius:16px;padding:40px 24px;text-align:center;margin:22px 0}
+.solte.em{border-color:var(--destaque)}
+.solte .bt{margin-bottom:12px}
+[hidden]{display:none!important}
+@media(max-width:860px){.casca{display:block}.lado{position:static;height:auto;border-right:0;border-bottom:1px solid var(--linha);padding:14px}.marca{padding-bottom:10px}nav{display:flex;overflow-x:auto;gap:4px}nav a{white-space:nowrap}.miolo{padding:20px 16px 40px}.vivo{grid-template-columns:1fr}.item{grid-template-columns:22px minmax(0,1fr)}.item .v,.item .f{grid-column:2}.numero{font-size:46px}.nota{gap:8px 18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.lado,.acoes,.vivo,.busca{display:none!important}.casca{display:block}.cartao{break-inside:avoid}.rolar{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<noscript>Ative o JavaScript para ver o relatório.</noscript>
+<script type="application/json" id="dados"></script>
+<script>
+(function () {
+  'use strict';
+  // Cópia limpa da página, guardada antes de desenhar qualquer coisa: é ela que vira o relatório exportado
+  var molde = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var raiz = document.getElementById('raiz'), rel = null, vivo = /^\/[0-9a-f]{32}\//.test(location.pathname) && location.hostname === 'localhost';
+  var NS = 'http://www.w3.org/2000/svg', relogio = null;
+  var NOMES = { ok: 'Tudo certo', atencao: 'Atenção', problema: 'Problema', info: 'Informação' };
+  var FORMAS = { ok: 'M5 10.5l3.2 3.2L15 7', atencao: 'M10 5.5v5.5M10 14v.2', problema: 'M6.5 6.5l7 7M13.5 6.5l-7 7', info: 'M10 9.5v5M10 6v.2' };
+
+  // Tudo entra como texto, nunca como HTML: o arquivo aberto pode ter vindo de outra pessoa
+  function el(tag, props) {
+    var e = document.createElement(tag), i, f;
+    for (var k in props || {}) { if (k === 'class') e.className = props[k]; else if (k.slice(0, 2) === 'on') e[k] = props[k]; else e.setAttribute(k, props[k]); }
+    for (i = 2; i < arguments.length; i++) { f = arguments[i]; if (f !== null && f !== undefined) e.append(f); }
+    return e;
+  }
+  function svg(tag, props) { var e = document.createElementNS(NS, tag); for (var k in props) e.setAttribute(k, props[k]); return e; }
+  function icone(estado) {
+    var s = svg('svg', { viewBox: '0 0 20 20', 'class': 'ic c-' + estado, role: 'img', 'aria-label': NOMES[estado] });
+    s.append(svg('circle', { cx: 10, cy: 10, r: 8.6, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5 }), svg('path', { d: FORMAS[estado], fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    return s;
+  }
+  function marca() {
+    var s = svg('svg', { viewBox: '0 0 36 36', width: 36, height: 36, 'aria-hidden': 'true' });
+    s.append(svg('rect', { width: 36, height: 36, rx: 9, fill: '#8B7CFF' }), svg('path', { d: 'M20 6L10 20h7l-2 10 11-15h-7z', fill: '#fff' }));
+    return el('div', { 'class': 'marca' }, s, el('div', {}, el('b', {}, 'OmniTune'), el('span', {}, 'Diagnóstico do PC')));
+  }
+  function barra(v, estado) { var i = el('i'); i.style.width = Math.max(0, Math.min(100, v)) + '%'; return el('div', { 'class': 'barra ' + estado, title: String(v).replace('.', ',') + '%' }, i); }
+  function pior(a) { var o = ['problema', 'atencao', 'ok']; for (var i = 0; i < 3; i++) if (a.itens.some(function (x) { return x.estado === o[i]; })) return o[i]; return 'info'; }
+  function data(iso) { var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
+
+  // ---- tema
+  function tema(t) { document.documentElement.dataset.tema = t; try { localStorage.setItem('omnitune-tema', t); } catch (e) { } }
+  (function () { var t = null; try { t = localStorage.getItem('omnitune-tema'); } catch (e) { } document.documentElement.dataset.tema = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'); })();
+
+  // ---- confere o arquivo antes de desenhar, e completa o que faltar
+  function conferir(r) {
+    if (!r || r.formato !== 'omnitune-diagnostico' || !Array.isArray(r.areas)) throw new Error('Este arquivo não é um diagnóstico do OmniTune.');
+    if (r.versao > 1) throw new Error('Este relatório é de uma versão mais nova do OmniTune. Abra em uma página atualizada.');
+    var t = function (x) { return x === null || x === undefined ? '' : String(x); };
+    return { formato: r.formato, versao: 1, gerado: t(r.gerado), origem: t(r.origem), pc: t(r.pc), usuario: t(r.usuario), administrador: !!r.administrador, nota: Math.max(0, Math.min(100, Math.round(+r.nota || 0))), frase: t(r.frase),
+      areas: r.areas.map(function (a) {
+        return { id: t(a.id).replace(/[^a-z-]/g, ''), nome: t(a.nome),
+          itens: (a.itens || []).map(function (i) { return { nome: t(i.nome), valor: t(i.valor), estado: NOMES.hasOwnProperty(i.estado) ? i.estado : 'info', fazer: t(i.fazer), pontos: +i.pontos || 0, uso: typeof i.uso === 'number' ? i.uso : -1 }; }),
+          tabelas: (a.tabelas || []).map(function (x) { return { titulo: t(x.titulo), colunas: (x.colunas || []).map(t), linhas: (x.linhas || []).map(function (l) { return (l || []).map(t); }), barras: (x.barras || []).map(Number) }; }) };
+      }) };
+  }
+
+  // ---- gráfico ao vivo: uma linha só, sempre de 0 a 100%
+  function grafico(nome) {
+    var N = 60, L = 300, A = 84, v = [], valor = el('div', { 'class': 'valor' }, '...'), det = el('div', { 'class': 'sec' }, 'Último minuto'), dica = el('div', { 'class': 'dica', hidden: '' });
+    var s = svg('svg', { viewBox: '0 0 ' + L + ' ' + A, preserveAspectRatio: 'none', role: 'img', 'aria-label': nome + ' no último minuto' });
+    [0, 50, 100].forEach(function (p) { s.append(svg('line', { x1: 0, x2: L, y1: y(p), y2: y(p), stroke: 'var(--linha)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' })); });
+    var area = svg('path', { fill: 'var(--destaque)', 'fill-opacity': .12 }), linha = svg('path', { fill: 'none', stroke: 'var(--destaque)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }), mira = svg('line', { y1: 0, y2: A, stroke: 'var(--sec)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', visibility: 'hidden' });
+    s.append(area, linha, mira);
+    var g = el('div', { 'class': 'graf' }, s, dica), px = -1;
+    function y(p) { return A - 2 - p / 100 * (A - 4); }
+    function x(i) { return L - (v.length - 1 - i) * L / (N - 1); }
+    function txt(n) { return n.toFixed(0) + '%'; }
+    function apontar() {
+      if (px < 0 || !v.length) { dica.hidden = true; mira.setAttribute('visibility', 'hidden'); return; }
+      var i = Math.max(0, Math.min(v.length - 1, Math.round(v.length - 1 - (1 - px) * (N - 1)))), q = v.length - 1 - i;
+      mira.setAttribute('x1', x(i)); mira.setAttribute('x2', x(i)); mira.setAttribute('visibility', 'visible');
+      dica.textContent = txt(v[i]) + (q ? ' há ' + q + ' s' : ' agora'); dica.style.left = Math.max(12, Math.min(88, x(i) / L * 100)) + '%'; dica.hidden = false;
+    }
+    g.onpointermove = function (e) { var r = g.getBoundingClientRect(); px = (e.clientX - r.left) / r.width; apontar(); };
+    g.onpointerleave = function () { px = -1; apontar(); };
+    return { el: el('div', { 'class': 'cartao' }, el('div', { 'class': 'sec' }, nome), valor, det, g), por: function (n, detalhe) {
+      if (n < 0) { valor.textContent = 'Lendo...'; return; }
+      v.push(n); if (v.length > N) v.shift();
+      valor.textContent = txt(n); if (detalhe) det.textContent = detalhe;
+      var d = v.map(function (q, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(q).toFixed(1); }).join('');
+      linha.setAttribute('d', d); area.setAttribute('d', d + 'L' + L + ' ' + A + 'L' + x(0).toFixed(1) + ' ' + A + 'Z'); apontar();
+    } };
+  }
+  function aoVivo() {
+    var c = grafico('Processador'), m = grafico('Memória'), d = grafico('Discos em atividade'), falhas = 0, pedindo = false;
+    clearInterval(relogio);
+    function ler() {
+      if (document.hidden || pedindo) return;   // com a aba escondida não gasta nada
+      pedindo = true;
+      fetch('api/desempenho').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (x) { falhas = 0; desligado(false); c.por(x.cpu); m.por(x.ram, x.ramTexto); d.por(x.disco); }).catch(function () { if (++falhas === 3) desligado(true); }).then(function () { pedindo = false; });
+    }
+    relogio = setInterval(ler, 1000); ler();
+    return el('section', { 'class': 'vivo', 'aria-label': 'Uso agora' }, c.el, m.el, d.el);
+  }
+  function desligado(sim) { var f = document.getElementById('faixa'); if (f) f.hidden = !sim; }
+
+  // ---- áreas
+  function tabela(t) {
+    var corpo = el('tbody'), temBarra = t.barras.length === t.linhas.length && t.barras.length > 0;
+    t.linhas.forEach(function (l, i) { var tr = el('tr'); l.forEach(function (c) { tr.append(el('td', {}, c)); }); if (temBarra) tr.append(el('td', { 'class': 'b' }, barra(t.barras[i], ''))); corpo.append(tr); });
+    var cab = el('tr'); t.colunas.forEach(function (c) { cab.append(el('th', { scope: 'col' }, c)); }); if (temBarra) cab.append(el('th', { scope: 'col' }, 'Parte do total'));
+    var d = el('details', {}, el('summary', {}, t.titulo + ' (' + t.linhas.length + ')'));
+    if (t.linhas.length <= 15) d.open = true;
+    else d.append(el('input', { 'class': 'busca', type: 'search', placeholder: 'Procurar', 'aria-label': 'Procurar em ' + t.titulo, oninput: function () { var q = this.value.toLowerCase(); Array.prototype.forEach.call(corpo.rows, function (r) { r.hidden = r.textContent.toLowerCase().indexOf(q) < 0; }); } }));
+    d.append(el('div', { 'class': 'rolar', tabindex: '0', role: 'region', 'aria-label': t.titulo }, el('table', {}, el('thead', {}, cab), corpo)));
+    return d;
+  }
+  function area(a) {
+    var s = el('section', { 'class': 'cartao', id: 'a-' + a.id }, el('h2', {}, a.nome));
+    a.itens.forEach(function (i) {
+      var v = el('div', { 'class': 'v' }, i.valor); if (i.uso >= 0) v.append(barra(i.uso, i.estado));
+      s.append(el('div', { 'class': 'item' }, icone(i.estado), el('div', { 'class': 'n' }, i.nome), v, i.fazer ? el('div', { 'class': 'f' }, i.fazer) : null));
+    });
+    a.tabelas.forEach(function (t) { if (t.linhas.length) s.append(tabela(t)); });
+    return s;
+  }
+
+  // ---- tela principal
+  function desenhar() {
+    var menu = el('nav', { 'aria-label': 'Áreas' }, el('a', { href: '#a-resumo' }, 'Resumo'));
+    rel.areas.forEach(function (a) { menu.append(el('a', { href: '#a-' + a.id }, a.nome, icone(pior(a)))); });
+    var lista = el('ul', { 'class': 'fazer' }), fazer = [];
+    rel.areas.forEach(function (a) { a.itens.forEach(function (i) { if (i.fazer) fazer.push({ a: a, i: i }); }); });
+    fazer.sort(function (x, y) { return (y.i.estado === 'problema') - (x.i.estado === 'problema') || y.i.pontos - x.i.pontos; });
+    fazer.forEach(function (x) { lista.append(el('li', {}, icone(x.i.estado), el('div', {}, el('b', {}, el('a', { href: '#a-' + x.a.id }, x.a.nome + ': ' + x.i.nome)), ' ', x.i.valor, el('div', { 'class': 'sec' }, x.i.fazer)))); });
+    var cor = rel.nota >= 85 ? 'ok' : rel.nota >= 60 ? 'atencao' : 'problema';
+    var resumo = el('section', { 'class': 'cartao', id: 'a-resumo' }, el('div', { 'class': 'nota' }, el('div', { 'class': 'numero c-' + cor, 'aria-label': 'Nota ' + rel.nota + ' de 100' }, String(rel.nota)),
+      el('div', {}, el('h2', {}, rel.frase), el('p', { 'class': 'sec' }, fazer.length ? (fazer.length === 1 ? '1 ponto para olhar' : fazer.length + ' pontos para olhar') + ', do mais importante para o menos.' : 'Nenhum problema encontrado.'))), lista);
+    var acoes = el('div', { 'class': 'acoes' });
+    if (vivo) acoes.append(el('button', { 'class': 'bt forte', onclick: function () { this.disabled = true; this.textContent = 'Lendo o PC...'; carregar(true); } }, 'Atualizar'));
+    acoes.append(el('button', { 'class': 'bt', onclick: exportarHtml }, 'Exportar relatório'), el('button', { 'class': 'bt', onclick: function () { baixar(JSON.stringify(rel), 'application/json', '.json'); } }, 'Exportar JSON'));
+    if (!vivo && !embutido()) acoes.append(el('button', { 'class': 'bt', onclick: function () { rel = null; escolher(); } }, 'Abrir outro'));
+    acoes.append(el('button', { 'class': 'bt', onclick: function () { tema(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro'); } }, 'Claro ou escuro'));
+    var m = el('main', { 'class': 'miolo' }, el('div', { 'class': 'topo' }, el('div', {}, el('h1', {}, rel.pc || 'Diagnóstico'), el('p', {}, 'Lido em ' + data(rel.gerado) + ' por ' + rel.origem + (rel.administrador ? '' : ', sem administrador'))), acoes),
+      el('div', { 'class': 'faixa', id: 'faixa', role: 'status', hidden: '' }, 'O painel foi desligado ou o OmniTune foi fechado. Os dados abaixo são da última leitura.'), resumo);
+    if (vivo) m.append(aoVivo());
+    rel.areas.forEach(function (a) { m.append(area(a)); });
+    m.append(el('p', { 'class': 'sec' }, 'Este relatório contém o nome do PC (' + rel.pc + '), o do usuário (' + rel.usuario + ') e os programas instalados. Confira antes de enviar a alguém.'));
+    raiz.replaceChildren(el('div', { 'class': 'casca' }, el('aside', { 'class': 'lado' }, marca(), menu), m));
+    document.title = rel.pc + ': nota ' + rel.nota + ' · OmniTune';
+  }
+
+  // ---- exportar
+  function baixar(txt, tipo, fim) {
+    var u = URL.createObjectURL(new Blob([txt], { type: tipo })), a = el('a', { href: u, download: 'Diagnostico-' + rel.pc.replace(/[^\w-]/g, '_') + '-' + rel.gerado.slice(0, 16).replace(/[^\d]/g, '') + fim });
+    document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+  }
+  function exportarHtml() {
+    var j = JSON.stringify(rel).replace(/</g, '\\u003c');   // nada dentro dos dados pode fechar a etiqueta
+    baixar(molde.replace(/(<script type="application\/json" id="dados">)[\s\S]*?(<\/script>)/, function (t, a, b) { return a + j + b; }), 'text/html', '.html');
+  }
+  function embutido() { return document.getElementById('dados').textContent.trim() !== ''; }
+
+  // ---- de onde vêm os dados
+  function mensagem(t, d) { raiz.replaceChildren(el('div', { 'class': 'abrir' }, marca(), el('h1', {}, t), el('p', { 'class': 'sec' }, d))); }
+  function carregar(novo) {
+    if (!rel) mensagem('Lendo o estado do PC...', 'Costuma levar alguns segundos.');
+    fetch('api/relatorio' + (novo ? '?novo=1' : '')).then(function (r) { if (!r.ok) throw new Error('O OmniTune não respondeu.'); return r.json(); }).then(function (r) { rel = conferir(r); var y = scrollY; desenhar(); scrollTo(0, y); })
+      .catch(function () { if (rel) { desenhar(); desligado(true); } else mensagem('Não foi possível ler o PC', 'Confira se o OmniTune continua aberto e abra o painel de novo pelo botão.'); });
+  }
+  function escolher(erro) {
+    var campo = el('input', { type: 'file', accept: '.json,application/json', hidden: '', onchange: function () { if (this.files[0]) ler(this.files[0]); } });
+    var caixa = el('div', { 'class': 'solte' }, el('button', { 'class': 'bt forte', onclick: function () { campo.click(); } }, 'Escolher o arquivo'), el('p', { 'class': 'sec' }, 'ou solte aqui o .json do diagnóstico'), campo);
+    raiz.replaceChildren(el('main', { 'class': 'abrir' }, marca(), el('h1', {}, 'Abrir um diagnóstico'), el('p', { 'class': 'sec' }, 'Use o arquivo exportado pelo OmniTune ou criado pelo coletor Diagnostico.cmd. Ele é lido aqui no seu navegador e não é enviado para lugar nenhum.'), erro ? el('p', { 'class': 'c-problema', role: 'alert' }, erro) : null, caixa));
+    document.title = 'Abrir diagnóstico · OmniTune';
+  }
+  function ler(f) { if (f.size > 20e6) { escolher('O arquivo é grande demais para ser um diagnóstico.'); return; } f.text().then(function (t) { var r; try { r = JSON.parse(t.replace(/^\uFEFF/, '')); } catch (e) { throw new Error('Não foi possível entender este arquivo.'); } rel = conferir(r); desenhar(); scrollTo(0, 0); }).catch(function (e) { rel = null; escolher(e.message); }); }
+  addEventListener('dragover', function (e) { e.preventDefault(); var c = document.querySelector('.solte'); if (c) c.classList.add('em'); });
+  addEventListener('dragleave', function () { var c = document.querySelector('.solte'); if (c) c.classList.remove('em'); });
+  addEventListener('drop', function (e) { e.preventDefault(); if (!vivo && !embutido() && e.dataTransfer.files[0]) ler(e.dataTransfer.files[0]); });
+
+  if (embutido()) { vivo = false; try { rel = conferir(JSON.parse(document.getElementById('dados').textContent)); desenhar(); } catch (e) { mensagem('Relatório estragado', e.message); } }
+  else if (vivo) carregar(false);
+  else escolher();
+})();
+</script>
+</body>
+</html>

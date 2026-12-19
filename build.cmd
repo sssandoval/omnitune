@@ -15,6 +15,9 @@ if exist "OmniTune.exe" (
   goto falhou
 )
 echo Compilando o OmniTune, aguarde...
+rem O coletor e a pagina do GitHub saem dos mesmos arquivos do programa
+powershell -NoProfile -ExecutionPolicy Bypass -File "coletor\Gerar.ps1"
+if errorlevel 1 goto falhou
 echo.
 "%CSC%" /nologo /target:winexe /optimize+ /warn:4 /codepage:65001 /platform:anycpu /out:"OmniTune.exe" ^
  /win32icon:"res\omnitune.ico" /win32manifest:"res\app.manifest" ^
@@ -22,6 +25,7 @@ echo.
  /r:"%WPF%\UIAutomationTypes.dll" /r:"%WPF%\UIAutomationProvider.dll" ^
  /r:System.Xaml.dll /r:System.Core.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.ServiceProcess.dll /r:System.Windows.Forms.dll /r:System.Xml.dll /r:Microsoft.CSharp.dll ^
  /resource:"res\logo256.png",res/logo256.png ^
+ /resource:"web\index.html",web/index.html ^
  /resource:"res\xaml\Estilos.xaml",xaml/Estilos.xaml ^
  /resource:"res\xaml\Principal.xaml",xaml/Principal.xaml ^
  "src\*.cs"
