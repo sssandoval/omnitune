@@ -211,6 +211,59 @@ namespace OmniTune
             return true;
         }
 
+        // ---- só leitura, para o analisador de disco
+        public struct Entrada { public string Nome; public long Tamanho, Conteudo, Criado, Escrito; public bool EhPasta, Link; }
+        public class Ficha { public long Conteudo, Escrito; public string Id; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct FICHA { public uint Atributos, C0, C1, A0, A1, E0, E1, Volume, TamAlto, TamBaixo, Nomes, IdAlto, IdBaixo; }
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetFileInformationByHandle(IntPtr h, out FICHA f);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern uint GetCompressedFileSize(string n, out uint alto);
+
+        static long Junta(int alto, int baixo) { return ((long)alto << 32) | (uint)baixo; }
+
+        // Passa por tudo o que está direto na pasta. false = o Windows não deixou abrir. cada devolve false para parar.
+        public static bool Listar(string pasta, Func<Entrada, bool> cada)
+        {
+            ACHADO a;
+            var h = FindFirstFileEx(P(pasta.TrimEnd('\\')) + @"\*", 1, out a, 0, IntPtr.Zero, 2);
+            if (h == Invalido) return Marshal.GetLastWin32Error() == 2;
+            try
+            {
+                do
+                {
+                    if (a.Nome == "." || a.Nome == "..") continue;
+                    var e = new Entrada { Nome = a.Nome, EhPasta = (a.Atributos & PASTA) != 0, Link = (a.Atributos & LINK) != 0, Criado = Junta(a.Criado.dwHighDateTime, a.Criado.dwLowDateTime), Escrito = Junta(a.Escrito.dwHighDateTime, a.Escrito.dwLowDateTime) };
+                    e.Conteudo = e.Tamanho = ((long)a.TamanhoAlto << 32) | a.TamanhoBaixo;
+                    if ((a.Atributos & 0x441000) != 0) e.Tamanho = 0;   // só na nuvem (OneDrive): não ocupa o disco
+                    else if (!e.EhPasta && (a.Atributos & 0xA00) != 0)   // comprimido ou com espaços vazios: pergunta quanto ocupa
+                    {
+                        uint alto, baixo = GetCompressedFileSize(P(pasta.TrimEnd('\\') + "\\" + a.Nome), out alto);
+                        if (baixo != NADA || Marshal.GetLastWin32Error() == 0) e.Tamanho = ((long)alto << 32) | baixo;
+                    }
+                    if (!cada(e)) break;
+                } while (FindNextFile(h, out a));
+            }
+            finally { FindClose(h); }
+            return true;
+        }
+
+        // Tamanho, data e identidade de um arquivo; null se não der para ver
+        public static Ficha LerFicha(string caminho)
+        {
+            var h = CreateFile(P(caminho), 0x80, 7, IntPtr.Zero, 3, 0x00200000, IntPtr.Zero);
+            if (h == Invalido) return null;
+            try { FICHA f; return !GetFileInformationByHandle(h, out f) ? null : new Ficha { Conteudo = ((long)f.TamAlto << 32) | f.TamBaixo, Escrito = ((long)f.E1 << 32) | f.E0, Id = f.Volume + "/" + f.IdAlto + "/" + f.IdBaixo }; }
+            finally { CloseHandle(h); }
+        }
+
+        public static FileStream Abrir(string caminho)
+        {
+            var h = CreateFile(P(caminho), 0x80000000, 7, IntPtr.Zero, 3, 0x08000000, IntPtr.Zero);   // só leitura, sem atrapalhar quem está usando
+            if (h == Invalido) throw new IOException("Não foi possível abrir " + caminho);
+            return new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle(h, true), FileAccess.Read, 4096);
+        }
+
         // Subpastas diretas de verdade (sem junções)
         public static List<string> Filhas(string pasta)
         {
@@ -224,10 +277,10 @@ namespace OmniTune
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHQueryRecycleBin(string raiz, ref SHQUERYRBINFO i);
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHEmptyRecycleBin(IntPtr h, string raiz, int flags);
 
-        public static Contagem Lixeira()
+        public static Contagem Lixeira(string unidade = null)
         {
             var i = new SHQUERYRBINFO(); i.cbSize = Marshal.SizeOf(typeof(SHQUERYRBINFO));
-            int r = SHQueryRecycleBin(null, ref i);
+            int r = SHQueryRecycleBin(unidade, ref i);
             if (r != 0) throw new Win32Exception(r);
             return new Contagem { Bytes = i.Tamanho, Arquivos = i.Itens };
         }
