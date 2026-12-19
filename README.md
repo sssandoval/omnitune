@@ -4,7 +4,7 @@ Otimizador e limpador do Windows, com painel web de diagnóstico do PC. Tudo loc
 
 - **Limpeza**: temporários, cache de navegadores e de GPU, cache do Windows Update, relatórios de erro e mais, sempre com análise antes.
 - **Desempenho**: plano de energia, efeitos visuais, inicialização, serviços e modo jogo, com histórico e desfazer.
-- **Disco**: analisador das maiores pastas e arquivos.
+- **Disco**: maiores pastas e arquivos, e busca de duplicados. O que você escolher vai sempre para a Lixeira.
 - **Diagnóstico web**: painel no navegador e relatório exportável; coletor para PCs sem o OmniTune.
 
 Feito em WPF/.NET Framework 4.8 (C# 5), compila com o `csc` que já vem no Windows: sem instalar nada.

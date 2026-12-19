@@ -19,37 +19,12 @@ namespace OmniTune
                 new Area("desempenho", "Desempenho", "\uEC4A", "#F08A3C", "Ajustes do Windows com explicação e botão de desfazer", a => new PaginaDesempenho(a).Raiz),
                 new Area("inicializacao", "Inicialização", "\uE7E8", "#4C9BFF", "Escolha o que abre junto com o Windows", a => new PaginaInicializacao(a).Raiz),
                 new Area("jogos", "Jogos", "\uE7FC", "#E0558F", "Deixe o PC livre para o jogo e volte tudo ao normal depois", a => new PaginaJogos(a).Raiz),
-                new Area("disco", "Disco", "\uEDA2", "#3FA7D6", "Descubra o que está ocupando espaço", a => EmBreve(a, 0,
-                    "Maiores pastas e arquivos, por unidade",
-                    "Arquivos grandes e duplicados, sempre mandando para a Lixeira")),
+                new Area("disco", "Disco", "\uEDA2", "#3FA7D6", "Descubra o que está ocupando espaço", a => new PaginaDisco(a).Raiz),
                 new Area("reparos", "Reparos", "\uE90F", "#C7902B", "Conserte problemas comuns do Windows", a => new PaginaReparos(a).Raiz),
                 new Area("diagnostico", "Diagnóstico", "\uE9D9", "#37A86B", "Veja a saúde do PC em um painel no navegador", a => new PaginaDiagnostico(a).Raiz),
                 new Area("historico", "Histórico", "\uE81C", "#7A88A8", "Tudo o que o OmniTune fez neste PC", Historico.Pagina),
                 new Area("ajustes", "Ajustes", "\uE713", "#6E7BF2", "Aparência e preferências do OmniTune", a => new PaginaAjustes(a).Raiz)
             };
-        }
-
-        static FrameworkElement EmBreve(Area a, int fase, params string[] itens)
-        {
-            StackPanel corpo;
-            var sv = Kit.Rolagem(out corpo);
-            corpo.Children.Add(Kit.Cabecalho(a.Nome, a.Sub, a.Glifo, a.Cor));
-            var c = Kit.Cartao(corpo, "Em breve", (fase == 0 ? "Esta área chega em uma das próximas versões." : "Esta área chega na fase " + fase + " do OmniTune.") + " O que ela vai ter:");
-            foreach (var i in itens)
-            {
-                var g = new Grid { Margin = new Thickness(2, 5, 0, 5) };
-                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(26) });
-                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                var ic = Ui.Glifo("\uE915", 12, null);
-                ic.HorizontalAlignment = HorizontalAlignment.Left;
-                ic.SetResourceReference(TextBlock.ForegroundProperty, "Destaque");
-                g.Children.Add(ic);
-                var t = Kit.Texto(i, "Texto", 13.5);
-                Grid.SetColumn(t, 1);
-                g.Children.Add(t);
-                c.Children.Add(g);
-            }
-            return sv;
         }
 
     }
