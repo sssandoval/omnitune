@@ -1,0 +1,56 @@
+<# : Diagnostico do PC - OmniTune. Somente leitura: nao muda nada no Windows.
+@echo off
+chcp 65001 >nul
+title Diagnostico do PC
+set "OT_ARQUIVO=%~f0"
+if /i "%~1"=="--direto" goto rodar
+net session >nul 2>&1
+if not errorlevel 1 goto rodar
+echo Pedindo permissao de administrador para ler tambem a saude dos discos.
+echo Se voce recusar, o diagnostico continua com um pouco menos de dados.
+powershell -NoProfile -Command "try { Start-Process -Verb RunAs -FilePath $env:OT_ARQUIVO -ArgumentList '--direto' -ErrorAction Stop } catch { exit 1 }"
+if not errorlevel 1 exit /b
+:rodar
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression (Get-Content -LiteralPath $env:OT_ARQUIVO -Raw -Encoding UTF8)"
+set "OT_CODIGO=%errorlevel%"
+if not defined OT_SEM_PAUSA pause
+exit /b %OT_CODIGO%
+#>
+
+# ===================================================================== DIAGNÓSTICO DO PC
+# Arquivo gerado por coletor\Gerar.ps1 a partir de src\Diagnostico.cs. Não edite aqui.
+# Lê o estado do PC e salva um .json ao lado deste arquivo. Não apaga, não muda e não envia nada pela internet
+# (só faz 4 pings para 1.1.1.1 para medir a resposta da rede).
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
+$ErrorActionPreference = 'Stop'
+try {
+    Write-Host ''
+    Write-Host '  Lendo o estado do PC. Costuma levar menos de um minuto...'
+    Add-Type -ReferencedAssemblies System.Core, System.Management, System.Web.Extensions, Microsoft.CSharp -TypeDefinition @'
+%%CODIGO%%
+'@
+    $r = [OmniTune.Diagnostico.Coletor]::Gerar('Coletor do OmniTune')
+    $nome = 'Diagnostico-' + ($r.pc -replace '[^\w-]', '_') + '-' + (Get-Date -Format 'yyyyMMddHHmm') + '.json'
+    $json = [OmniTune.Diagnostico.Coletor]::Json($r)
+    $salvo = $null
+    # Ao lado deste arquivo; se não der (pen drive protegido), na Área de Trabalho
+    foreach ($pasta in (Split-Path -Parent $env:OT_ARQUIVO), [Environment]::GetFolderPath('Desktop')) {
+        try { $alvo = Join-Path $pasta $nome; [IO.File]::WriteAllText($alvo, $json, (New-Object Text.UTF8Encoding $false)); $salvo = $alvo; break } catch { }
+    }
+    if (-not $salvo) { throw 'Não foi possível salvar o arquivo nesta pasta nem na Área de Trabalho.' }
+    Write-Host ''
+    Write-Host ('  Nota do PC: ' + $r.nota + ' de 100. ' + $r.frase + '.') -ForegroundColor Cyan
+    foreach ($a in $r.areas) { foreach ($i in $a.itens) { if ($i.fazer) { Write-Host ('   - ' + $a.nome + ': ' + $i.nome + ', ' + $i.valor) } } }
+    Write-Host ''
+    Write-Host '  Relatório salvo em:' -ForegroundColor Green
+    Write-Host ('  ' + $salvo)
+    Write-Host ''
+    Write-Host '  Para ver o painel, abra https://sssandoval.github.io/omnitune/ e escolha esse arquivo.'
+    Write-Host '  O arquivo contém o nome do PC, o do usuário e os programas instalados.' -ForegroundColor Yellow
+    Write-Host ''
+}
+catch {
+    Write-Host ''
+    Write-Host ('  Não foi possível fazer o diagnóstico: ' + $_.Exception.Message) -ForegroundColor Red
+    exit 1
+}

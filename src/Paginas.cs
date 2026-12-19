@@ -23,10 +23,7 @@ namespace OmniTune
                     "Maiores pastas e arquivos, por unidade",
                     "Arquivos grandes e duplicados, sempre mandando para a Lixeira")),
                 new Area("reparos", "Reparos", "\uE90F", "#C7902B", "Conserte problemas comuns do Windows", a => new PaginaReparos(a).Raiz),
-                new Area("diagnostico", "Diagnóstico", "\uE9D9", "#37A86B", "Veja a saúde do PC em um painel no navegador", a => EmBreve(a, 4,
-                    "Painel no navegador, só neste PC, sem enviar nada para a internet",
-                    "Discos, erros recentes, drivers, segurança e rede, com o que fazer em cada caso",
-                    "Relatório em um arquivo só, para abrir em qualquer lugar")),
+                new Area("diagnostico", "Diagnóstico", "\uE9D9", "#37A86B", "Veja a saúde do PC em um painel no navegador", a => new PaginaDiagnostico(a).Raiz),
                 new Area("historico", "Histórico", "\uE81C", "#7A88A8", "Tudo o que o OmniTune fez neste PC", Historico.Pagina),
                 new Area("ajustes", "Ajustes", "\uE713", "#6E7BF2", "Aparência e preferências do OmniTune", a => new PaginaAjustes(a).Raiz)
             };

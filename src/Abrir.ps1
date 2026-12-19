@@ -17,7 +17,7 @@ try {
     $p.GenerateInMemory = $true
     foreach ($d in 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'UIAutomationTypes', 'UIAutomationProvider') { [void]$p.ReferencedAssemblies.Add((Join-Path $wpf "$d.dll")) }
     foreach ($d in 'System', 'System.Core', 'System.Xaml', 'System.Web.Extensions', 'System.Management', 'System.ServiceProcess', 'System.Windows.Forms', 'System.Xml', 'Microsoft.CSharp') { [void]$p.ReferencedAssemblies.Add("$d.dll") }
-    $op = '/optimize+ /codepage:65001 /resource:"' + $raiz + '\res\logo256.png",res/logo256.png'
+    $op = '/optimize+ /codepage:65001 /resource:"' + $raiz + '\res\logo256.png",res/logo256.png /resource:"' + $raiz + '\web\index.html",web/index.html'
     foreach ($x in Get-ChildItem -LiteralPath "$raiz\res\xaml" -Filter *.xaml) { $op += ' /resource:"' + $x.FullName + '",xaml/' + $x.Name }
     $p.CompilerOptions = $op
     $fontes = [string[]]@(Get-ChildItem -LiteralPath "$raiz\src" -Filter *.cs | ForEach-Object { $_.FullName })

@@ -1,4 +1,7 @@
 /*.cmd text eol=crlf
 /src/*.ps1 text eol=crlf
+/coletor/*.cmd text eol=crlf
+/coletor/*.ps1 text eol=crlf
+/docs/*.html text eol=lf
 *.png binary
 *.ico binary

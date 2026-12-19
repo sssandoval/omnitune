@@ -15,5 +15,15 @@ Feito em WPF/.NET Framework 4.8 (C# 5), compila com o `csc` que já vem no Windo
 - **Abrir sem .exe**: rode `Abrir sem exe.cmd` (compila na memória).
 - **Simulação**: `OmniTune.exe --simular` mostra o que seria feito, sem apagar nem mudar nada.
 
+## Diagnóstico
+
+- **Com o OmniTune**: Diagnóstico, *Abrir diagnóstico no navegador*. O painel só lê, só funciona neste PC e usa um endereço secreto que muda a cada vez.
+- **Sem o OmniTune**: leve o [`coletor/Diagnostico.cmd`](coletor/Diagnostico.cmd) para o outro PC e abra. Ele salva um `.json` ao lado, sem mudar nada.
+- **Abrir um relatório**: abra o `docs/index.html` no navegador e escolha o `.json`. Tudo é lido ali mesmo, nada é enviado.
+
+O relatório contém o nome do PC, o do usuário e os programas instalados: confira antes de enviar a alguém.
+
+O `build.cmd` gera o `coletor/Diagnostico.cmd` (a partir de `src/Diagnostico.cs`) e o `docs/index.html` (cópia de `web/index.html`). Não edite os gerados.
+
 As configurações e os registros ficam em `%APPDATA%\OmniTune`.
 > Em desenvolvimento. Veja o plano em [`CLAUDE.md`](CLAUDE.md).

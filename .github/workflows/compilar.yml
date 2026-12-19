@@ -17,6 +17,11 @@ jobs:
       - name: Compilar
         shell: cmd
         run: call build.cmd
+      - name: Conferir o coletor e a página
+        shell: pwsh
+        run: |
+          git diff --exit-code -- coletor docs
+          if ($LASTEXITCODE) { throw 'O coletor ou a docs/ está desatualizado. Rode o build.cmd e envie os arquivos gerados.' }
       - uses: actions/upload-artifact@v4
         with:
           name: OmniTune
